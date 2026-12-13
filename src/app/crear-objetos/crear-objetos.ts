@@ -40,21 +40,29 @@ export class CrearObjetos {
   }
 
   async guardarProducto() {
-    if (this.productoForm.valid) {
-      const { error } = await this.supabase.supabase
-        .from('productos')
-        .insert([this.productoForm.value]);
+    if (this.productoForm.invalid) return;
 
-      if (error) alert('Error al guardar: ' + error.message);
-      else {
-        Swal.fire({
-          title: "¡Producto creado!",
-          icon: "success",
-          draggable: true
-        });
-        this.productoForm.reset();
-        this.router.navigate(['/admin']);
-      }
+    const { categoria } = this.productoForm.value;
+    const catSeleccionada = this.categorias.find(c => c.nombre === categoria);
+    const payload = {
+      ...this.productoForm.value,
+      categoria_id: catSeleccionada ? catSeleccionada.id : null
+    };
+
+    const { error } = await this.supabase.supabase
+      .from('productos')
+      .insert([payload]);
+
+    if (error) {
+      await Swal.fire('Error', 'Error al guardar: ' + error.message, 'error');
+    } else {
+      await Swal.fire({
+        title: '¡Producto creado!',
+        icon: 'success',
+        draggable: true
+      });
+      this.productoForm.reset();
+      this.router.navigate(['/admin']);
     }
   }
 

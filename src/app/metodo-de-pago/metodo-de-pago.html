@@ -47,5 +47,7 @@
     </div> <br>
     <span class="item-name">Estado: {{ estado }}</span>
     <h3>Total a pagar ${{total}}</h3> <br>
-    <button class="btn btn-success" routerLink="/detalles-del-pedido" (click)="agregarAlPedido()">Pagar</button>
+    <button class="btn btn-success" [disabled]="procesandoPago || carritoItems.length === 0" (click)="agregarAlPedido()">
+        {{ procesandoPago ? 'Procesando...' : 'Pagar' }}
+    </button>
 </div>

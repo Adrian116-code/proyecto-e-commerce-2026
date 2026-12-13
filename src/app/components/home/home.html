@@ -1,63 +1,133 @@
-<div class="welcome-container" style="min-height: 100vh;">
-      <div class="content">
-    <h1>Bienvenido a la Aplicación</h1>
-    <p>Por favor, inicia sesión o crea una cuenta para continuar.</p>
-  </div>
-   <nav class="main-nav">
-      <div  class="actions">
-        <button routerLink="/admin">Admin</button>
-        <button routerLink="/login">Ir al Login</button>
-        <button routerLink="/register">Crear Cuenta</button>
-        <button routerLink="/carrito-de-compras">Carrito de Compras</button>
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+
+      <div class="search-box">
+        <input
+          type="search"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar productos..."
+          aria-label="Buscar productos">
       </div>
-    </nav>
-  <div class="home-container">
-    <p>Bienvenido: <strong>{{ userEmail }}</strong></p>
-    <button class="btn btn-primary" (click)="signOut()">Cerrar Sesión</button>
-  </div> <br>
-</div>
-<div class="main-layout">
-  <div class="content-area">
-          <div style="color: white">  <h1 style="text-align: center;">Productos</h1></div>
-    <div class="productos-grid">
-      <div *ngFor="let p of productos" class="producto-card">
 
-        <img [src]="p.imagen_url || 'assets/default.png'" class="img-producto">
+      <nav class="nav-actions" aria-label="Navegación principal">
+        @if (isAdmin) {
+          <button type="button" class="btn-nav btn-admin" routerLink="/admin">Admin</button>
+        }
 
-        <div class="info">
-          <span class="badge">{{ p.categoria}}</span>
-
-          <h3>{{ p.nombre }}</h3>
-
-          <p class="precio">${{ p.precio }}</p>
-
-          <button class="btn btn-primary" style="margin-bottom: 20px;" (click)="verDetalle(p)">Ver Detalle</button> -
-          <button class="btn btn-success" style="margin-bottom: 20px;" (click)="agregarAlCarrito(p)">
-            🛒 Agregar
+        @if (!userEmail) {
+          <button type="button" class="btn-nav btn-outline" routerLink="/login">Iniciar Sesión</button>
+          <button type="button" class="btn-nav btn-primary-shop" routerLink="/register">Crear Cuenta</button>
+        } @else {
+          <span class="user-greeting">Hola, <strong>{{ userNombre || userEmail }}</strong></span>
+          <button type="button" class="btn-nav btn-outline" routerLink="/perfil">Mi Perfil</button>
+          <button type="button" class="btn-nav btn-primary-shop" routerLink="/carrito-de-compras">
+            🛒 Carrito ({{ cantidadCarrito }})
           </button>
-        </div>
-      </div>
+          <button type="button" class="btn-nav btn-ghost" (click)="signOut()">Salir</button>
+        }
+      </nav>
     </div>
-  </div>
-  <div *ngIf="userEmail" class="cart-sidebar">
-    <aside>
-      <h3>🛒 Mi Carrito</h3>
-      <div *ngIf="carritoItems.length === 0" class="empty-cart">
-        El carrito está vacío
-      </div>
-      <div class="cart-item" *ngFor="let item of carritoItems">
-        <div class="item-info">
-          <span class="item-name">{{ item.productos?.nombre }}</span>
-          <span class="item-qty">Cant: {{ item.cantidad }}</span>
+  </header>
+
+  <section class="hero-banner">
+    <div class="hero-content">
+      <h1>Catálogo de Productos</h1>
+      <p>Encuentra lo que necesitas de forma rápida, clara y segura.</p>
+    </div>
+  </section>
+
+  <main class="main-layout">
+    <section class="content-area" aria-label="Catálogo de productos">
+      <div class="catalog-toolbar">
+        <div class="category-pills" role="tablist" aria-label="Filtrar por categoría">
+          @for (cat of categorias; track cat) {
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="categoriaSeleccionada === cat"
+              (click)="categoriaSeleccionada = cat">
+              {{ cat }}
+            </button>
+          }
         </div>
-        <span class="item-price">${{ item.productos?.precio * item.cantidad }}</span>
-        <button class="btn btn-danger" (click)="eliminarDelCarrito(item.id)">Eliminar</button>
+        <span class="results-count">{{ productosFiltrados.length }} productos</span>
       </div>
-      <div class="cart-total" *ngIf="carritoItems.length > 0">
-        <hr>
-        <h3 style="text-align: center;">Total a pagar: ${{total}}</h3>
-        <button class="btn-checkout" routerLink="/carrito-de-compras">Finalizar Compra</button>
-      </div>
-    </aside>
-  </div>
+
+      @if (cargandoProductos) {
+        <p class="status-msg">Cargando productos...</p>
+      } @else if (productosFiltrados.length === 0) {
+        <p class="status-msg">No se encontraron productos con ese criterio.</p>
+      } @else {
+        <div class="productos-grid">
+          @for (p of productosFiltrados; track p.id) {
+            <article class="producto-card">
+              <div class="img-wrapper">
+                @if (p.imagen_url) {
+                  <img [src]="p.imagen_url" [alt]="p.nombre" class="img-producto">
+                } @else {
+                  <div class="img-placeholder">Sin imagen</div>
+                }
+              </div>
+
+              <div class="info">
+                <div class="info-top">
+                  <span class="badge">{{ p.categoria || 'General' }}</span>
+                  <span class="stock-label" [class.out]="(p.stock ?? 0) <= 0">
+                    {{ (p.stock ?? 0) > 0 ? 'Stock: ' + p.stock : 'Agotado' }}
+                  </span>
+                </div>
+
+                <h3>{{ p.nombre }}</h3>
+                <p class="precio">${{ p.precio }}</p>
+
+                <div class="card-actions">
+                  <button type="button" class="btn-card btn-detail" (click)="verDetalle(p)">Ver Detalle</button>
+                  <button
+                    type="button"
+                    class="btn-card btn-add-cart"
+                    [disabled]="(p.stock ?? 0) <= 0"
+                    (click)="agregarAlCarrito(p)">
+                    {{ (p.stock ?? 0) > 0 ? '🛒 Agregar' : 'Agotado' }}
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    @if (userEmail) {
+      <aside class="cart-sidebar" aria-label="Resumen del carrito">
+        <h3>🛒 Mi Carrito</h3>
+
+        @if (carritoItems.length === 0) {
+          <div class="empty-cart">Tu carrito está vacío</div>
+        } @else {
+          @for (item of carritoItems; track item.id) {
+            <div class="cart-item">
+              <div class="item-info">
+                <span class="item-name">{{ item.productos?.nombre }}</span>
+                <span class="item-qty">Cant: {{ item.cantidad }}</span>
+              </div>
+              <div class="item-right">
+                <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
+                <button type="button" class="btn-remove" (click)="eliminarDelCarrito(item.id)">Quitar</button>
+              </div>
+            </div>
+          }
+
+          <div class="cart-total">
+            <div class="total-row">
+              <span>Total</span>
+              <strong>${{ total }}</strong>
+            </div>
+            <button type="button" class="btn-checkout" routerLink="/carrito-de-compras">Ir a Pagar</button>
+          </div>
+        }
+      </aside>
+    }
+  </main>
 </div>

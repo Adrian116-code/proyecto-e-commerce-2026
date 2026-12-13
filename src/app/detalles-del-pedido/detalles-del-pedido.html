@@ -13,12 +13,15 @@
         <span>Nombre: {{nombres}}</span><br>
         <span>Apellido: {{apellidos}}</span><br>
         <span>Teléfono: {{telefono}}</span><br>
-        <div *ngFor=" let item of carritoItems" class="cart-item">
+        <div *ngIf="detalleItems.length === 0" class="empty-cart">
+            No hay productos en este pedido
+        </div>
+        <div *ngFor="let item of detalleItems" class="cart-item">
             <div class="item-info">
                 <span class="item-name">{{item.productos?.nombre}}</span>
                 <span class="item-qty">Cantidad: {{item.cantidad}}</span>
             </div>
-            <span class="item-qty">${{item.productos?.precio}}</span>
+            <span class="item-qty">${{(item.precio_unitario ?? item.productos?.precio ?? 0) * item.cantidad}}</span>
         </div>
     </div><br>
     <span class="item-name">Estado: {{ estado }}</span>

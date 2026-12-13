@@ -84,7 +84,7 @@ export class ListaObjetos {
 
   actualizarTotal() {
     this.total = this.carritoItems.reduce((acc, item) => {
-      return acc + (item.productos.precio * item.cantidad);
+      return acc + ((item.productos?.precio ?? 0) * item.cantidad);
     }, 0);
   }
 
@@ -115,16 +115,16 @@ export class ListaObjetos {
         }
 
       ]);
-    await this.cargarCarrito();
-    await this.actualizarTotal();
 
     if (error) {
       console.error('Error al agregar:', error);
-      alert('No se pudo agregar al carrito');
+      await Swal.fire('Error', 'No se pudo agregar al carrito', 'error');
     } else {
-      Swal.fire({
+      await this.cargarCarrito();
+      this.actualizarTotal();
+      await Swal.fire({
         title: `${producto.nombre} añadido al carrito`,
-        icon: "success",
+        icon: 'success',
         draggable: true
       });
     }
@@ -142,7 +142,9 @@ export class ListaObjetos {
 
   irAModificar(producto: any) {
     this.supabase.setProducto(producto);
-    this.router.navigate(['/modificar-objetos']);
+    this.router.navigate(['/modificar-objetos'], {
+      queryParams: { id: producto.id }
+    });
   }
 
   async eliminarDelCarrito(itemId: string) {
@@ -162,27 +164,25 @@ export class ListaObjetos {
         .from('carrito')
         .delete()
         .eq('id', itemId);
-      Swal.fire({
-        title: "Producto eliminado del carrito de compras",
-        icon: "success"
-      });
 
       if (error) {
         console.error('Error al eliminar:', error);
-        alert('No se pudo eliminar el producto');
+        await Swal.fire('Error', 'No se pudo eliminar el producto del carrito', 'error');
       } else {
         await this.cargarCarrito();
-        await this.actualizarTotal();
+        this.actualizarTotal();
+        await Swal.fire({
+          title: 'Producto eliminado del carrito de compras',
+          icon: 'success'
+        });
       }
     }
   }
 
   async eliminarProducto(producto_id: string) {
-
-
     const result = await Swal.fire({
       title: '¿Estás seguro?',
-      text: "No podrás revertir esto",
+      text: 'No podrás revertir esto',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
@@ -191,21 +191,23 @@ export class ListaObjetos {
     });
 
     if (result.isConfirmed) {
-      const { data: enCarrito } = await this.supabase.supabase
+      const { data: enCarrito, error: errorCarrito } = await this.supabase.supabase
         .from('carrito')
         .select('id')
         .eq('producto_id', producto_id)
         .limit(1);
-      Swal.fire({
-        title: "Producto Eliminado",
-        icon: "success"
-      });
+
+      if (errorCarrito) {
+        console.error('Error al verificar carrito:', errorCarrito);
+        await Swal.fire('Error', 'No se pudo verificar si el producto está en uso.', 'error');
+        return;
+      }
 
       if (enCarrito && enCarrito.length > 0) {
-        Swal.fire({
-          icon: "error",
-          title: "Error...",
-          text: "No puedes borrar este producto porque alguien lo tiene en su carrito.",
+        await Swal.fire({
+          icon: 'error',
+          title: 'Error...',
+          text: 'No puedes borrar este producto porque alguien lo tiene en su carrito.',
         });
         return;
       }
@@ -217,8 +219,13 @@ export class ListaObjetos {
 
       if (error) {
         console.error('Error al eliminar:', error);
+        await Swal.fire('Error', error.message || 'No se pudo eliminar el producto.', 'error');
       } else {
         await this.cargarProductos();
+        await Swal.fire({
+          title: 'Producto Eliminado',
+          icon: 'success'
+        });
       }
     }
   }

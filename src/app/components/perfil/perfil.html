@@ -1,0 +1,65 @@
+<div class="perfil-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+      <nav class="nav-actions" aria-label="Navegación de perfil">
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Volver a la Tienda</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/carrito-de-compras">Mi Carrito</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="perfil-container">
+    <section class="perfil-card" aria-label="Datos personales">
+      <h1>Mi Perfil</h1>
+      <p class="subtitle">Actualiza tus datos básicos de contacto.</p>
+
+      @if (cargando) {
+        <p class="loading-msg">Cargando tu información...</p>
+      } @else {
+        <form (ngSubmit)="guardarPerfil()" class="perfil-form">
+          <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input id="email" type="email" [value]="email" disabled>
+          </div>
+
+          <div class="form-group">
+            <label for="nombre">Nombres</label>
+            <input
+              id="nombre"
+              name="nombre"
+              type="text"
+              [(ngModel)]="nombre"
+              placeholder="Ingresa tus nombres"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="apellido">Apellidos</label>
+            <input
+              id="apellido"
+              name="apellido"
+              type="text"
+              [(ngModel)]="apellido"
+              placeholder="Ingresa tus apellidos"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="telefono">Teléfono</label>
+            <input
+              id="telefono"
+              name="telefono"
+              type="tel"
+              [(ngModel)]="telefono"
+              placeholder="Ej. 999 888 777">
+          </div>
+
+          <button type="submit" class="btn-save" [disabled]="guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
+          </button>
+        </form>
+      }
+    </section>
+  </main>
+</div>

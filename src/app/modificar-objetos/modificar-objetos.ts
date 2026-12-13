@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { SupabaseService } from '../services/supabase';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
 
@@ -14,40 +13,50 @@ import Swal from 'sweetalert2';
 })
 export class ModificarObjetos implements OnInit {
 
-
   productoForm: FormGroup;
   productoId: string = '';
   categorias: any[] = [];
-  productos: any[] = [];
 
   constructor(
     private fb: FormBuilder,
     private supabase: SupabaseService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.productoForm = this.fb.group({
-      id: this.productoId,
       nombre: ['', Validators.required],
       descripcion: [''],
       precio: [0, [Validators.required, Validators.min(0)]],
-      stock: [0],
+      stock: [0, [Validators.required, Validators.min(0)]],
       categoria: ['', Validators.required],
       imagen_url: ['']
     });
   }
 
   async ngOnInit() {
+    const { data: categoriasData } = await this.supabase.supabase.from('categorias').select('*');
+    if (categoriasData) this.categorias = categoriasData;
 
-    const { data } = await this.supabase.supabase.from('categorias').select('*');
-    if (data) this.categorias = data;
+    let productoData = this.supabase.getProducto();
 
-    const productoData = this.supabase.getProducto();
+    if (!productoData) {
+      const idParam = this.route.snapshot.queryParamMap.get('id');
+      if (idParam) {
+        const { data, error } = await this.supabase.supabase
+          .from('productos')
+          .select('id, nombre, precio, stock, imagen_url, descripcion, categoria')
+          .eq('id', idParam)
+          .maybeSingle();
+        if (!error && data) {
+          productoData = data;
+        }
+      }
+    }
 
     if (productoData) {
       this.productoId = productoData.id;
 
       this.productoForm.patchValue({
-        id: productoData.id,
         nombre: productoData.nombre,
         descripcion: productoData.descripcion,
         precio: productoData.precio,
@@ -55,47 +64,37 @@ export class ModificarObjetos implements OnInit {
         categoria: productoData.categoria,
         imagen_url: productoData.imagen_url
       });
+    } else {
+      await Swal.fire('Aviso', 'Selecciona un producto para modificar.', 'warning');
+      this.router.navigate(['/lista-objetos']);
     }
   }
 
-  async cargarProductos() {
-    const { data, error } = await this.supabase.supabase
-      .from('productos')
-      .select(`
-        id,
-      nombre,
-      precio,
-      stock,
-      imagen_url,
-      descripcion,
-      categoria
-    `);
-
-    if (error) console.error(error);
-    else this.productos = data;
-  }
-
   async modificarProducto() {
-    if (this.productoForm.invalid) return;
+    if (this.productoForm.invalid || !this.productoId) return;
 
     Swal.fire({ title: 'Actualizando...', didOpen: () => Swal.showLoading() });
 
+    const { categoria } = this.productoForm.value;
+    const catSeleccionada = this.categorias.find(c => c.nombre === categoria);
+    const payload = {
+      ...this.productoForm.value,
+      categoria_id: catSeleccionada ? catSeleccionada.id : null
+    };
+
     const { error } = await this.supabase.supabase
       .from('productos')
-      .update(this.productoForm.value)
+      .update(payload)
       .eq('id', this.productoId);
 
     Swal.close();
-    this.cargarProductos();
 
     if (error) {
-      Swal.fire('Error', error.message, 'error');
+      await Swal.fire('Error', error.message, 'error');
     } else {
       await Swal.fire('¡Actualizado!', 'El producto se modificó correctamente', 'success');
       this.supabase.clearProductoEdicion();
       this.router.navigate(['/lista-objetos']);
     }
   }
-
-
 }

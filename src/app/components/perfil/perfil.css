@@ -1,0 +1,92 @@
+.perfil-page {
+  min-height: 100vh;
+  background: #f4f6f9;
+  color: #1e293b;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+.topbar-inner {
+  max-width: 960px;
+}
+
+.perfil-container {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.perfil-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.perfil-card h1 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  color: #0f172a;
+}
+
+.subtitle {
+  margin: 0 0 22px;
+  color: #64748b;
+  font-size: 0.92rem;
+}
+
+.loading-msg {
+  color: #64748b;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.form-group input:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.btn-save {
+  margin-top: 6px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-save:hover { background: #15803d; }
+.btn-save:disabled { background: #94a3b8; cursor: not-allowed; }

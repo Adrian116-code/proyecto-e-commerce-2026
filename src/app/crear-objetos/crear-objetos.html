@@ -30,7 +30,7 @@
         <label>Categoría: </label>
         <select formControlName="categoria" class="border p-2 w-full">
           <option value="">Seleccione una categoría</option>
-          <option *ngFor="let cat of categorias" formControlName="categoria">
+          <option *ngFor="let cat of categorias" [value]="cat.nombre">
             {{ cat.nombre }}
           </option>
         </select>

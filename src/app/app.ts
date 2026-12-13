@@ -1,7 +1,5 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import * as AOS from 'aos';
-import { Router, NavigationEnd } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -9,23 +7,6 @@ import { Router, NavigationEnd } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App implements OnInit {
+export class App {
   protected readonly title = signal('proyecto-ecommerce');
-
-  constructor(private router: Router) { }
-
-  ngOnInit() {
-    AOS.init({
-      duration: 1000,
-      once: true
-    });
-
-    this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
-        setTimeout(() => {
-          AOS.refresh();
-        }, 100);
-      }
-    });
-  }
 }

@@ -1,28 +1,25 @@
 import { Component } from '@angular/core';
 import { Auth } from '../../auth';
-import { Router } from '@angular/router';
-import { FormBuilder, FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
 export class Register {
   email = '';
   password = '';
-  nombre = '';
-  apellido = '';
 
   constructor(
     private auth: Auth,
-    private fb: FormBuilder,
     private router: Router
-  ) {};
+  ) {}
 
   async signUp() {
-    const { data, error } = await this.auth.signUp(this.email, this.password,);
+    const { error } = await this.auth.signUp(this.email, this.password);
 
     if (error) {
       alert('Error en el registro: ' + error.message);

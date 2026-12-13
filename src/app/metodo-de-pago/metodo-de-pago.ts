@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
-import { RouterLink } from "@angular/router";
-import { Router } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
 
@@ -21,12 +20,13 @@ export class MetodoDePago {
   pedidoItems: any[] = [];
   detalleItems: any[] = [];
   carrito: any[] = [];
-  total: any;
-  estado: any;
-  nombres: any;
-  apellidos: any;
-  telefono: number | any;
+  total: number = 0;
+  estado: string = 'En preparación';
+  nombres: string = '';
+  apellidos: string = '';
+  telefono: string = '';
   profileItems: any[] = [];
+  procesandoPago: boolean = false;
 
   constructor(private supabase: SupabaseService, private router: Router) {
 
@@ -35,17 +35,14 @@ export class MetodoDePago {
   async ngOnInit() {
     const { data: { user } } = await this.supabase.supabase.auth.getUser();
 
-
     if (!user) {
       this.router.navigate(['/login']);
     } else {
       this.userEmail = user.email;
 
-      await this.cargarProductos();
       await this.cargarCarrito();
-      await this.cargarPedidos();
-      await this.actualizarTotal();
-      await this.cargarDetallesPedidos();
+      this.actualizarTotal();
+      await this.cargarProfile();
     }
   }
 
@@ -61,6 +58,7 @@ export class MetodoDePago {
       .from('carrito')
       .select(`
         id,
+        producto_id,
         cantidad,
         imagen_id,
         productos (nombre, precio)
@@ -74,148 +72,56 @@ export class MetodoDePago {
     }
   }
 
-  async cargarProductos() {
-    const { data, error } = await this.supabase.supabase
-      .from('productos')
-      .select(`
-        id,
-        nombre,
-        precio,
-        descripcion,
-        imagen_url,
-        categoria
-      `);
-
-    if (error) console.error(error);
-    else this.productos = data;
-  }
-
-  async cargarPedidos() {
-    const { data: { user } } = await this.supabase.supabase.auth.getUser();
-
-    if (!user) {
-      this.pedidoItems = [];
-      return;
-    }
-
-    const { data, error } = await this.supabase.supabase
-      .from('pedidos')
-      .select(`
-      id,
-      total,
-      estado
-    `)
-      .eq('user_id', user.id);
-
-    if (error) {
-      console.error('Error al cargar pedidos:', error);
-    } else {
-      this.pedidoItems = data || [];
-    }
-  }
-
-  async cargarDetallesPedidos() {
-    const { data: { user } } = await this.supabase.supabase.auth.getUser();
-
-    if (!user) {
-      this.detalleItems = [];
-      return;
-    }
-
-    const { data, error } = await this.supabase.supabase
-      .from('detalles_pedido')
-      .select(`
-      id,
-      cantidad,
-      precio_unitario
-    `);
-
-    if (error) {
-      console.error('Error al cargar detalles:', error);
-    } else {
-      this.detalleItems = data || [];
-    }
-  }
-
   actualizarTotal() {
     this.total = this.carritoItems.reduce((acc, item) => {
-      return acc + (item.productos.precio * item.cantidad);
+      return acc + ((item.productos?.precio ?? 0) * item.cantidad);
     }, 0);
-    this.estado = "En preparación";
-  }
-
-  async agregarAlCarrito(producto: any) {
-
-    const { data: { user } } = await this.supabase.supabase.auth.getUser();
-
-    if (!user) {
-      const result = await Swal.fire({
-        title: '¿Estás seguro?',
-        text: "Debes iniciar sesión para comprar",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Iniciar Sesión'
-      });
-
-      if (result.isConfirmed) {
-        this.router.navigate(['/login']);
-      }
-      return;
-    }
-
-    const { error } = await this.supabase.supabase
-      .from('pedidos')
-      .insert([
-        {
-          user_id: user.id,
-          total: producto.total,
-          estado: producto.estado,
-        }
-
-      ]);
-    await this.cargarCarrito();
-
-    if (error) {
-      console.error('Error al agregar:', error);
-      alert('No se pudo agregar al carrito');
-    } else {
-      Swal.fire({
-        title: `${producto.nombre} añadido al carrito`,
-        icon: "success",
-        draggable: true
-      });
-    }
+    this.estado = 'En preparación';
   }
 
   async agregarAlPedido() {
+    if (this.procesandoPago) return;
+
     const { data: { user } } = await this.supabase.supabase.auth.getUser();
-
-    if (!user) return;
-
-    const { data: nuevoPedido, error } = await this.supabase.supabase
-      .from('pedidos')
-      .insert([{
-        user_id: user.id,
-        total: this.total,
-        estado: "En preparación"
-      }])
-      .select()
-      .single();
-
-    if (error || !nuevoPedido) {
-      console.error('Error de Supabase (RLS):', error);
+    if (!user) {
+      this.router.navigate(['/login']);
       return;
     }
 
-    if (nuevoPedido) {
+    if (this.carritoItems.length === 0) {
+      await Swal.fire({
+        title: 'Carrito vacío',
+        text: 'Agrega productos al carrito antes de realizar el pago.',
+        icon: 'warning',
+      });
+      return;
+    }
+
+    this.procesandoPago = true;
+    this.actualizarTotal();
+
+    try {
+      const { data: nuevoPedido, error } = await this.supabase.supabase
+        .from('pedidos')
+        .insert([{
+          user_id: user.id,
+          total: this.total,
+          estado: 'En preparación'
+        }])
+        .select()
+        .single();
+
+      if (error || !nuevoPedido) {
+        console.error('Error al crear pedido:', error);
+        await Swal.fire('Error', error?.message || 'No se pudo registrar el pedido.', 'error');
+        return;
+      }
 
       const itemsParaInsertar = this.carritoItems.map(item => ({
         pedido_id: nuevoPedido.id,
-        producto_id: item.productos_id,
+        producto_id: item.producto_id,
         cantidad: item.cantidad,
-        precio_unitario: item.productos.precio
+        precio_unitario: item.productos?.precio ?? 0
       }));
 
       const { error: errorDetalles } = await this.supabase.supabase
@@ -224,57 +130,37 @@ export class MetodoDePago {
 
       if (errorDetalles) {
         console.error('Error en detalles:', errorDetalles.message);
+        await Swal.fire('Error', 'Se creó el pedido, pero falló al guardar los detalles: ' + errorDetalles.message, 'error');
+        return;
       }
-    }
-    this.agregarDetallesPedido(nuevoPedido.id);
-  }
 
-  async agregarDetallesPedido(producto: any) {
+      const { error: errorVaciar } = await this.supabase.supabase
+        .from('carrito')
+        .delete()
+        .eq('user_id', user.id);
 
-    const { data: { user } } = await this.supabase.supabase.auth.getUser();
-
-    if (!user) {
-      const result = await Swal.fire({
-        title: '¿Estás seguro?',
-        text: "Debes iniciar sesión para comprar",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Iniciar Sesión'
-      });
-
-      if (result.isConfirmed) {
-        this.router.navigate(['/login']);
+      if (errorVaciar) {
+        console.error('Error al vaciar el carrito:', errorVaciar);
+      } else {
+        this.carritoItems = [];
+        this.total = 0;
       }
-      return;
-    }
 
-    const { error } = await this.supabase.supabase
-      .from('detalles_pedido')
-      .insert([
-        {
-          producto_id: producto.id,
-          cantidad: 1,
-          precio_unitario: this.total,
-        }
-      ]);
-    await this.cargarDetallesPedidos();
-
-    if (error) {
-      console.error('Error al agregar:', error);
-      alert('No se pudo agregar al carrito');
-    } else {
-      Swal.fire({
-        title: `${producto.nombre} añadido al carrito`,
-        icon: "success",
+      await Swal.fire({
+        title: '¡Pedido registrado!',
+        icon: 'success',
         draggable: true
       });
+
+      await this.router.navigate(['/detalles-del-pedido'], {
+        queryParams: { pedidoId: nuevoPedido.id }
+      });
+    } finally {
+      this.procesandoPago = false;
     }
   }
 
-  async cargarProfile(){
-
+  async cargarProfile() {
     const { data: { user } } = await this.supabase.supabase.auth.getUser();
 
     if (!user) {
@@ -285,47 +171,87 @@ export class MetodoDePago {
     const { data, error } = await this.supabase.supabase
       .from('profiles')
       .select(`
-      id,
-      nombre,
-      apellido
-    `);
+        id,
+        nombre,
+        apellido
+      `)
+      .eq('id', user.id)
+      .maybeSingle();
 
     if (error) {
-      console.error('Error al cargar pedidos:', error);
-    } else {
-      this.profileItems = data || [];
+      console.error('Error al cargar perfil:', error);
+    } else if (data) {
+      this.profileItems = [data];
+      this.nombres = data.nombre ?? '';
+      this.apellidos = data.apellido ?? '';
     }
+
+    this.telefono = user.user_metadata?.['telefono'] ?? '';
   }
 
-  async agregarProfile(){
-
-        const { data: { user } } = await this.supabase.supabase.auth.getUser();
+  async agregarProfile() {
+    const { data: { user } } = await this.supabase.supabase.auth.getUser();
 
     if (!user) {
       this.profileItems = [];
+      this.router.navigate(['/login']);
       return;
     }
-    const { error } = await this.supabase.supabase
-      .from('profiles')
-      .update([
-        {
-          nombre: this.nombres,
-          apellido: this.apellidos
-        }
-      ])
-      .eq('id', user.id);;
-          if (error) {
-      console.error('Error al agregar:', error);
-      alert('No se pudo agregar');
-    } else {
-      Swal.fire({
-        title: `${this.profileItems} añadido`,
-        icon: "success",
-        draggable: true
-      });
+
+    const nombreLimpio = (this.nombres ?? '').trim();
+    const apellidoLimpio = (this.apellidos ?? '').trim();
+    const telefonoLimpio = String(this.telefono ?? '').trim();
+
+    if (!nombreLimpio || !apellidoLimpio) {
+      await Swal.fire('Campos requeridos', 'Ingresa tus nombres y apellidos.', 'warning');
+      return;
     }
+
+    let { data, error } = await this.supabase.supabase
+      .from('profiles')
+      .update({
+        nombre: nombreLimpio,
+        apellido: apellidoLimpio
+      })
+      .eq('id', user.id)
+      .select();
+
+    if (!error && (!data || data.length === 0)) {
+      const insertResult = await this.supabase.supabase
+        .from('profiles')
+        .insert([{
+          id: user.id,
+          email: user.email,
+          nombre: nombreLimpio,
+          apellido: apellidoLimpio
+        }])
+        .select();
+      data = insertResult.data;
+      error = insertResult.error;
+    }
+
+    if (error) {
+      console.error('Error al guardar perfil:', error);
+      await Swal.fire('Error', error.message || 'No se pudieron guardar los datos.', 'error');
+      return;
+    }
+
+    if (telefonoLimpio) {
+      const { error: errorAuth } = await this.supabase.supabase.auth.updateUser({
+        data: { telefono: telefonoLimpio }
+      });
+      if (errorAuth) {
+        console.error('Error al guardar teléfono en metadata:', errorAuth);
+      }
+    }
+
     await this.cargarProfile();
-    
+
+    await Swal.fire({
+      title: 'Datos guardados correctamente',
+      icon: 'success',
+      draggable: true
+    });
   }
 
 }
