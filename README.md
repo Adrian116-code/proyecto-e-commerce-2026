@@ -4,11 +4,11 @@
 
 Este es un proyecto de comercio electrónico funcional que integra un frontend robusto con servicios de backend modernos. La aplicación permite la gestión de productos, autenticación de usuarios y persistencia de datos en tiempo real.
 
-> **🔗 Enlace en vivo:** (https://proyecto-e-commerce-2026.pages.dev/home)
+> ** Enlace en vivo:** (https://proyecto-e-commerce-2026.pages.dev/home)
 
 ---
 
-## 🛠️ Stack Tecnológico
+##  Stack Tecnológico
 
 * **Frontend:** Angular - Estructura modular y componentes reutilizables.
 * **Lenguaje:** **TypeScript** - Implementación de interfaces para modelos de datos (Productos, Usuarios, Carrito).
@@ -17,7 +17,7 @@ Este es un proyecto de comercio electrónico funcional que integra un frontend r
 
 ---
 
-## 🌟 Características Principales
+##  Características Principales
 
 * **Autenticación segura:** Registro e inicio de sesión gestionado a través de Supabase Auth.
 * **Gestión de Catálogo:** Consumo de datos desde PostgreSQL en tiempo real.
@@ -25,7 +25,7 @@ Este es un proyecto de comercio electrónico funcional que integra un frontend r
 
 ---
 
-## ⚙️ Configuración del Proyecto
+##  Configuración del Proyecto
 
 Para correr este proyecto localmente, necesitarás configurar tus propias variables de entorno de Supabase.
 
