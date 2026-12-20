@@ -1,7 +1,33 @@
-<div class="auth-card" style="text-align: center;">
-  <h1>Admin Portal</h1>
-  <button routerLink="/home">Home</button> <br/>
-  <button routerLink="/crear-objetos">Crear Productos</button> <br/>
-  <button routerLink="/lista-objetos">Lista Productos</button> <br/>
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda · Admin</a>
+      <nav class="nav-actions" aria-label="Navegación de administración">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Volver a la Tienda</button>
+        <button type="button" class="btn-nav btn-outline" routerLink="/lista-objetos">Lista de Productos</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/crear-objetos">Crear Producto</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <section class="shop-card admin-card" aria-label="Portal de administración">
+      <h1>Portal de Administración</h1>
+      <p class="admin-subtitle">Gestiona el catálogo de productos de la tienda.</p>
+
+      <div class="admin-actions">
+        <button type="button" class="btn-shop btn-shop-success" routerLink="/crear-objetos">
+          + Crear Nuevo Producto
+        </button>
+        <button type="button" class="btn-shop btn-shop-primary" routerLink="/lista-objetos">
+          Ver y Editar Productos
+        </button>
+        <button type="button" class="btn-shop btn-shop-secondary" routerLink="/home">
+          Ir a la Tienda
+        </button>
+      </div>
+    </section>
+  </main>
 </div>
 <router-outlet></router-outlet>

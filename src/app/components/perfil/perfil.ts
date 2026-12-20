@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { SupabaseService } from '../../services/supabase';
+import { ThemeSelector } from '../theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-perfil',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ThemeSelector],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })

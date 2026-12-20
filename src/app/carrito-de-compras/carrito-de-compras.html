@@ -1,40 +1,79 @@
-<nav>
-    <div class="actions" style="text-align: center;">
-        <button routerLink="/admin">Admin</button>
-        <button routerLink="/login">Ir al Login</button>
-        <button routerLink="/register">Crear Cuenta</button>
-        <button routerLink="/home">Home</button>
-        <button routerLink="/perfil">Mi Perfil</button>
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+      <nav class="nav-actions" aria-label="Navegación del carrito">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Seguir Comprando</button>
+        <button type="button" class="btn-nav btn-outline" routerLink="/perfil">Mi Perfil</button>
+        <button type="button" class="btn-nav btn-ghost" (click)="signOut()">Salir</button>
+      </nav>
     </div>
-    <div class="actions" style="justify-content: right inherit;">
-        <button (click)="signOut()">Cerrar Sesión</button>
-    </div>
-</nav> <br>
-<h1 style="text-align: center;">Carrito de Compras</h1>
-<div class="main-layout" *ngIf="userEmail">
+  </header>
 
+  <main class="page-container">
+    <h1 class="page-title">Carrito de Compras</h1>
 
-    <aside class="cart-sidebar">
-        <h3>🛒 Mi Carrito</h3>
-        <div *ngIf="carritoItems.length === 0" class="empty-cart">
-            El carrito está vacío
-        </div>
-        <div class="cart-item" *ngFor="let item of carritoItems">
-            <img style="width: 5%;" [src]="item.imagen_id || 'assets/default.png'">
-            <div class="item-info">
-                <span class="item-name">{{ item.productos?.nombre }}</span>
-                <span class="item-qty">Cant: {{ item.cantidad }}</span>
+    @if (userEmail) {
+      <div class="cart-layout">
+        <section class="shop-card cart-list" aria-label="Productos en el carrito">
+          <h2>Mi Carrito</h2>
+
+          @if (carritoItems.length === 0) {
+            <div class="empty-cart">
+              <p>Tu carrito está vacío.</p>
+              <button type="button" class="btn-shop btn-shop-primary" routerLink="/home">Explorar Productos</button>
             </div>
-            <span class="item-price">${{ item.productos?.precio * item.cantidad }}</span>
-            <button class="btn btn-danger" (click)="eliminarDelCarrito(item.id)">Eliminar</button>
-        </div>
-    </aside>
-    <div class="content-area">
-        <nav class="main-nav" style="flex-direction: column;">
-            <p>Usuario: <strong>{{ userEmail }}</strong></p>
-            <p>Nombre: <strong>{{ userNombre || userEmail }}</strong></p> <br>
-            <h3 style="text-align: center;">Total a pagar:<span>${{total}}</span></h3>
-            <button class="btn-checkout" routerLink="/metodo-de-pago">Finalizar Compra</button>
-        </nav>
-    </div>
+          } @else {
+            @for (item of carritoItems; track item.id) {
+              <div class="cart-item">
+                <div class="item-left">
+                  @if (item.imagen_id) {
+                    <img class="item-thumb" [src]="item.imagen_id" [alt]="item.productos?.nombre || 'Producto'">
+                  } @else {
+                    <div class="item-thumb-placeholder">Sin img</div>
+                  }
+                  <div class="item-info">
+                    <span class="item-name">{{ item.productos?.nombre }}</span>
+                    <span class="item-qty">Cantidad: {{ item.cantidad }}</span>
+                  </div>
+                </div>
+
+                <div class="item-right">
+                  <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
+                  <button type="button" class="btn-shop btn-shop-danger btn-sm" (click)="eliminarDelCarrito(item.id)">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </section>
+
+        <aside class="shop-card summary-card" aria-label="Resumen de compra">
+          <h2>Resumen</h2>
+          <div class="summary-line">
+            <span>Usuario</span>
+            <strong>{{ userEmail }}</strong>
+          </div>
+          <div class="summary-line">
+            <span>Nombre</span>
+            <strong>{{ userNombre || userEmail }}</strong>
+          </div>
+          <hr>
+          <div class="summary-total">
+            <span>Total a pagar</span>
+            <strong>${{ total }}</strong>
+          </div>
+          <button
+            type="button"
+            class="btn-shop btn-shop-dark w-full"
+            [disabled]="carritoItems.length === 0"
+            routerLink="/metodo-de-pago">
+            Finalizar Compra
+          </button>
+        </aside>
+      </div>
+    }
+  </main>
 </div>

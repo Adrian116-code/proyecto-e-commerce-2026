@@ -1,14 +1,13 @@
 import { Component } from '@angular/core';
 import { SupabaseService } from '../services/supabase';
-import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
+import { ThemeSelector } from '../components/theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 
 @Component({
   selector: 'app-lista-objetos',
-  imports: [RouterLink, CommonModule],
+  imports: [RouterLink, ThemeSelector],
   templateUrl: './lista-objetos.html',
   styleUrl: './lista-objetos.css',
 })
@@ -20,7 +19,6 @@ export class ListaObjetos {
   total: any;
 
   constructor(
-    private fb: FormBuilder,
     private supabase: SupabaseService,
     private router: Router
   ) { }

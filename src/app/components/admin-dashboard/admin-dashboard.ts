@@ -3,10 +3,11 @@ import { SupabaseService } from '../../services/supabase';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { ThemeSelector } from '../theme-selector/theme-selector';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterOutlet, RouterLink, ReactiveFormsModule ,FormsModule, CommonModule],
+  imports: [RouterOutlet, RouterLink, ReactiveFormsModule, FormsModule, CommonModule, ThemeSelector],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })

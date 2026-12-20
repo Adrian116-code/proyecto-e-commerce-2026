@@ -2,12 +2,12 @@ import { Component } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { ThemeSelector } from '../components/theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-metodo-de-pago',
-  imports: [RouterLink, FormsModule, CommonModule],
+  imports: [RouterLink, FormsModule, ThemeSelector],
   templateUrl: './metodo-de-pago.html',
   styleUrl: './metodo-de-pago.css',
 })

@@ -1,30 +1,56 @@
-<div class="container" style="text-align: center;">
-    <nav class="main-nav">
-        <div class="actions">
-            <button routerLink="/admin">Admin</button>
-            <button routerLink="/login">Ir al Login</button>
-            <button routerLink="/home">Home</button>
-            <button routerLink="/register">Crear Cuenta</button>
-            <button routerLink="/carrito-de-compras">Carrito de Compras</button>
-        </div>
-    </nav>
-    <h3>Detalles del Pedido</h3><br>
-    <div class="cart-sidebar" style="max-width: 50%;">
-        <span>Nombre: {{nombres}}</span><br>
-        <span>Apellido: {{apellidos}}</span><br>
-        <span>Teléfono: {{telefono}}</span><br>
-        <div *ngIf="detalleItems.length === 0" class="empty-cart">
-            No hay productos en este pedido
-        </div>
-        <div *ngFor="let item of detalleItems" class="cart-item">
-            <div class="item-info">
-                <span class="item-name">{{item.productos?.nombre}}</span>
-                <span class="item-qty">Cantidad: {{item.cantidad}}</span>
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+      <nav class="nav-actions" aria-label="Navegación de pedido">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Volver a la Tienda</button>
+        <button type="button" class="btn-nav btn-outline" routerLink="/perfil">Mi Perfil</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/carrito-de-compras">Carrito</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="order-container">
+    <section class="shop-card" aria-label="Resumen del pedido">
+      <div class="order-header">
+        <h1>Detalles del Pedido</h1>
+        @if (estado) {
+          <span class="status-badge">{{ estado }}</span>
+        }
+      </div>
+
+      <div class="customer-box">
+        <p><strong>Nombre:</strong> {{ nombres || '-' }}</p>
+        <p><strong>Apellido:</strong> {{ apellidos || '-' }}</p>
+        <p><strong>Teléfono:</strong> {{ telefono || '-' }}</p>
+      </div>
+
+      <div class="items-section">
+        @if (detalleItems.length === 0) {
+          <div class="empty-cart">No hay productos en este pedido.</div>
+        } @else {
+          @for (item of detalleItems; track item.id) {
+            <div class="cart-item">
+              <div class="item-info">
+                <span class="item-name">{{ item.productos?.nombre }}</span>
+                <span class="item-qty">Cantidad: {{ item.cantidad }}</span>
+              </div>
+              <span class="item-price">${{ (item.precio_unitario ?? item.productos?.precio ?? 0) * item.cantidad }}</span>
             </div>
-            <span class="item-qty">${{(item.precio_unitario ?? item.productos?.precio ?? 0) * item.cantidad}}</span>
-        </div>
-    </div><br>
-    <span class="item-name">Estado: {{ estado }}</span>
-    <h3>Total a pagar ${{total}}</h3> <br>
-    <button class="btn btn-secondary" routerLink="/metodo-de-pago">Metodo de Pago</button>
+          }
+        }
+      </div>
+
+      <div class="total-row">
+        <span>Total a pagar</span>
+        <strong>${{ total }}</strong>
+      </div>
+
+      <div class="order-actions">
+        <button type="button" class="btn-shop btn-shop-primary" routerLink="/home">Seguir Comprando</button>
+        <button type="button" class="btn-shop btn-shop-secondary" routerLink="/metodo-de-pago">Método de Pago</button>
+      </div>
+    </section>
+  </main>
 </div>

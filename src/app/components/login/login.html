@@ -1,18 +1,37 @@
-<div class="auth-card">
-    <h2 style="text-align: center;">Iniciar Sesión</h2>
-
-    <div class="form-group">
-        <label>Email:</label>
-        <input type="email" [(ngModel)]="email" placeholder="tu@email.com">
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+      <nav class="nav-actions" aria-label="Navegación de inicio de sesión">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Volver a la Tienda</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/register">Crear Cuenta</button>
+      </nav>
     </div>
+  </header>
 
-    <div class="form-group">
-        <label>Contraseña:</label>
-        <input type="password" [(ngModel)]="password" placeholder="******">
-    </div>
+  <main class="auth-container">
+    <section class="shop-card auth-card" aria-label="Formulario de inicio de sesión">
+      <h1>Iniciar Sesión</h1>
+      <p class="auth-subtitle">Ingresa con tu correo y contraseña para comprar.</p>
 
-    <button (click)="signIn()">Entrar</button>
-    <div style="padding-top: 20px;">
-        <p>¿No tienes cuenta? <a routerLink="/register">Regístrate aquí</a></p>
-    </div>
+      <form (ngSubmit)="signIn()" class="shop-form">
+        <div class="shop-form-group">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" [(ngModel)]="email" placeholder="tu@email.com" required>
+        </div>
+
+        <div class="shop-form-group">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" [(ngModel)]="password" placeholder="******" required>
+        </div>
+
+        <button type="submit" class="btn-shop btn-shop-success w-full">Entrar</button>
+      </form>
+
+      <p class="auth-footer">
+        ¿No tienes cuenta? <a routerLink="/register">Regístrate aquí</a>
+      </p>
+    </section>
+  </main>
 </div>

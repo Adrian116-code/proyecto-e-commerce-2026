@@ -12,6 +12,7 @@
       </div>
 
       <nav class="nav-actions" aria-label="Navegación principal">
+        <app-theme-selector></app-theme-selector>
         @if (isAdmin) {
           <button type="button" class="btn-nav btn-admin" routerLink="/admin">Admin</button>
         }
@@ -23,7 +24,7 @@
           <span class="user-greeting">Hola, <strong>{{ userNombre || userEmail }}</strong></span>
           <button type="button" class="btn-nav btn-outline" routerLink="/perfil">Mi Perfil</button>
           <button type="button" class="btn-nav btn-primary-shop" routerLink="/carrito-de-compras">
-            🛒 Carrito ({{ cantidadCarrito }})
+            Carrito ({{ cantidadCarrito }})
           </button>
           <button type="button" class="btn-nav btn-ghost" (click)="signOut()">Salir</button>
         }
@@ -89,7 +90,7 @@
                     class="btn-card btn-add-cart"
                     [disabled]="(p.stock ?? 0) <= 0"
                     (click)="agregarAlCarrito(p)">
-                    {{ (p.stock ?? 0) > 0 ? '🛒 Agregar' : 'Agotado' }}
+                    {{ (p.stock ?? 0) > 0 ? 'Agregar' : 'Agotado' }}
                   </button>
                 </div>
               </div>
@@ -101,7 +102,7 @@
 
     @if (userEmail) {
       <aside class="cart-sidebar" aria-label="Resumen del carrito">
-        <h3>🛒 Mi Carrito</h3>
+        <h3>Mi Carrito</h3>
 
         @if (carritoItems.length === 0) {
           <div class="empty-cart">Tu carrito está vacío</div>

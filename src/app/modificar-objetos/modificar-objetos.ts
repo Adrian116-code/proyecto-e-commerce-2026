@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { SupabaseService } from '../services/supabase';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterOutlet, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { ThemeSelector } from '../components/theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-modificar-objetos',
-  imports: [RouterOutlet, RouterLink, ReactiveFormsModule, FormsModule, CommonModule],
+  imports: [RouterOutlet, RouterLink, ReactiveFormsModule, ThemeSelector],
   templateUrl: './modificar-objetos.html',
   styleUrl: './modificar-objetos.css',
 })

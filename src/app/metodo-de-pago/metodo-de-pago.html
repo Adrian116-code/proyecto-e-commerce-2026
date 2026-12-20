@@ -1,53 +1,86 @@
-<div style="text-align:center">
-    <nav class="main-nav">
-        <div class="actions">
-            <button routerLink="/admin">Admin</button>
-            <button routerLink="/login">Ir al Login</button>
-            <button routerLink="/home">Home</button>
-            <button routerLink="/register">Crear Cuenta</button>
-            <button routerLink="/carrito-de-compras">Carrito de Compras</button>
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+      <nav class="nav-actions" aria-label="Navegación de pago">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Tienda</button>
+        <button type="button" class="btn-nav btn-outline" routerLink="/perfil">Mi Perfil</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/carrito-de-compras">Volver al Carrito</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1 class="page-title">Método de Pago</h1>
+
+    <div class="checkout-layout">
+      <section class="shop-card checkout-form-card" aria-label="Datos personales">
+        <h2>Datos Personales</h2>
+        <div class="shop-form">
+          <div class="shop-form-group">
+            <label for="pago-nombres">Nombres</label>
+            <input id="pago-nombres" type="text" [(ngModel)]="nombres" placeholder="Ingresa tus nombres">
+          </div>
+
+          <div class="shop-form-group">
+            <label for="pago-apellidos">Apellidos</label>
+            <input id="pago-apellidos" type="text" [(ngModel)]="apellidos" placeholder="Ingresa tus apellidos">
+          </div>
+
+          <div class="shop-form-group">
+            <label for="pago-telefono">Teléfono</label>
+            <input id="pago-telefono" type="tel" [(ngModel)]="telefono" placeholder="Ej. 999 888 777">
+          </div>
+
+          <button type="button" class="btn-shop btn-shop-secondary w-full" (click)="agregarProfile()">
+            Guardar Datos
+          </button>
         </div>
-    </nav>
-    <h1>Método de pago</h1>
-    <div class="main-layout">
-        <div class="content-area" style="width: 50%;">
-            <div class="auth-card">
-                <div style="color: white">
-                    <h3 style="text-align: center;">Datos Personales</h3>
-                </div>
-                <div class="form-group" style="color: white">
-                    <label for="Nombre">Nombres: </label>
-                    <input type="text" [(ngModel)]="nombres">
-                </div>
-                <div class="form-group" style="color: white">
-                    <label for="Apellidos">Apellidos: </label>
-                    <input type="text" [(ngModel)]="apellidos">
-                </div>
-                <div class="form-group" style="color: white">
-                    <label for="Teléfono">Teléfono: </label>
-                    <input type="number" [(ngModel)]="telefono">
-                </div>
-                <button class="btn btn-secondary" (click)="agregarProfile()">Agregar Datos</button>
-            </div>
-        </div>
-        <aside class="cart-sidebar" style="width: 50%;">
-            <h3>🛒 Mi Carrito</h3>
-            <div *ngIf="carritoItems.length === 0" class="empty-cart">
-                El carrito está vacío
-            </div>
-            <div class="cart-item" *ngFor="let item of carritoItems">
-                <img style="width: 5%;" [src]="item.imagen_id || 'assets/default.png'">
+      </section>
+
+      <aside class="shop-card checkout-summary" aria-label="Resumen de pago">
+        <h2>Mi Carrito</h2>
+
+        @if (carritoItems.length === 0) {
+          <div class="empty-cart">El carrito está vacío</div>
+        } @else {
+          @for (item of carritoItems; track item.id) {
+            <div class="cart-item">
+              <div class="item-left">
+                @if (item.imagen_id) {
+                  <img class="item-thumb" [src]="item.imagen_id" [alt]="item.productos?.nombre || 'Producto'">
+                } @else {
+                  <div class="item-thumb-placeholder">Sin img</div>
+                }
                 <div class="item-info">
-                    <span class="item-name">{{ item.productos?.nombre }}</span>
-                    <span class="item-qty">Cant: {{ item.cantidad }}</span>
+                  <span class="item-name">{{ item.productos?.nombre }}</span>
+                  <span class="item-qty">Cant: {{ item.cantidad }}</span>
                 </div>
-                <span class="item-price">${{ item.productos?.precio * item.cantidad }}</span>
+              </div>
+              <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
             </div>
-        </aside>
-    </div> <br>
-    <span class="item-name">Estado: {{ estado }}</span>
-    <h3>Total a pagar ${{total}}</h3> <br>
-    <button class="btn btn-success" [disabled]="procesandoPago || carritoItems.length === 0" (click)="agregarAlPedido()">
-        {{ procesandoPago ? 'Procesando...' : 'Pagar' }}
-    </button>
+          }
+        }
+
+        <div class="checkout-footer">
+          <div class="status-row">
+            <span>Estado</span>
+            <span class="status-badge">{{ estado }}</span>
+          </div>
+          <div class="total-row">
+            <span>Total a pagar</span>
+            <strong>${{ total }}</strong>
+          </div>
+          <button
+            type="button"
+            class="btn-shop btn-shop-success w-full"
+            [disabled]="procesandoPago || carritoItems.length === 0"
+            (click)="agregarAlPedido()">
+            {{ procesandoPago ? 'Procesando...' : 'Confirmar y Pagar' }}
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
 </div>

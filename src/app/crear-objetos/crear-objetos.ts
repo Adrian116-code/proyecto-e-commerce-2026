@@ -1,14 +1,13 @@
 import { Component } from '@angular/core';
 import { SupabaseService } from '../services/supabase';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { RouterOutlet, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { ThemeSelector } from '../components/theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-crear-objetos',
-  imports: [RouterOutlet, RouterLink, ReactiveFormsModule, FormsModule, CommonModule],
+  imports: [RouterOutlet, RouterLink, ReactiveFormsModule, ThemeSelector],
   templateUrl: './crear-objetos.html',
   styleUrl: './crear-objetos.css',
 })

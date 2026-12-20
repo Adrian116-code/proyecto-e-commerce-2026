@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { SupabaseService } from '../../services/supabase';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { ThemeSelector } from '../theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, ThemeSelector],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

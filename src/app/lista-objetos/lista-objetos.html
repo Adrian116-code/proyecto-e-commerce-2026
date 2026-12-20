@@ -1,56 +1,88 @@
-<nav>
-    <div class="actions" style="text-align: center;">
-        <button routerLink="/admin">Admin</button>
-        <button routerLink="/login">Ir al Login</button>
-        <button routerLink="/register">Crear Cuenta</button>
-        <button routerLink="/crear-objetos">Crear Objetos</button>
-        <button routerLink="/home">Home</button>
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/admin">Mi Tienda · Admin</a>
+      <nav class="nav-actions" aria-label="Navegación de gestión de productos">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/admin">Portal Admin</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/crear-objetos">+ Crear Producto</button>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Tienda</button>
+        <button type="button" class="btn-nav btn-ghost" (click)="signOut()">Salir</button>
+      </nav>
     </div>
-</nav> <br>
-<h1 style="text-align: center;">Listar Objetos</h1>
-<div class="main-layout">
-    <div class="content-area">
+  </header>
+
+  <main class="page-container admin-list-layout">
+    <section class="content-area" aria-label="Listado de productos">
+      <h1 class="page-title">Gestión de Productos</h1>
+
+      @if (productos.length === 0) {
+        <div class="shop-card empty-state">No hay productos registrados.</div>
+      } @else {
         <div class="productos-grid">
-            <div *ngFor="let p of productos" class="producto-card">
+          @for (p of productos; track p.id) {
+            <article class="producto-card">
+              <div class="img-wrapper">
+                @if (p.imagen_url) {
+                  <img [src]="p.imagen_url" [alt]="p.nombre" class="img-producto">
+                } @else {
+                  <div class="img-placeholder">Sin imagen</div>
+                }
+              </div>
 
-                <img [src]="p.imagen_url || 'assets/default.png'" class="img-producto">
-
-                <div class="info">
-                    <span class="badge">{{ p.categoria}}</span>
-
-                    <h3>{{ p.nombre }}</h3>
-
-                    <p class="precio">${{ p.precio }}</p>
-
-                    <button class="btn btn-primary" style="margin-bottom: 20px;" (click)="verDetalle(p)">Ver Detalle</button> -
-                    <button class="btn btn-success" style="margin-bottom: 20px;" (click)="agregarAlCarrito(p)">
-                        🛒 Agregar
-                    </button>
-                    <button class="btn btn-danger" style="margin-bottom: 20px;" (click)="eliminarProducto(p.id)">Eliminar</button> -
-                    <button class="btn btn-warning" style="margin-bottom: 20px;" (click)="irAModificar(p)">Modificar</button>
+              <div class="info">
+                <div class="info-top">
+                  <span class="badge">{{ p.categoria || 'General' }}</span>
+                  <span class="stock-label">Stock: {{ p.stock }}</span>
                 </div>
-            </div>
+
+                <h3>{{ p.nombre }}</h3>
+                <p class="precio">${{ p.precio }}</p>
+
+                <div class="card-actions">
+                  <button type="button" class="btn-shop btn-shop-secondary btn-sm" (click)="verDetalle(p)">Detalle</button>
+                  <button type="button" class="btn-shop btn-shop-success btn-sm" (click)="agregarAlCarrito(p)">Agregar</button>
+                  <button type="button" class="btn-shop btn-shop-warning btn-sm" (click)="irAModificar(p)">Modificar</button>
+                  <button type="button" class="btn-shop btn-shop-danger btn-sm" (click)="eliminarProducto(p.id)">Eliminar</button>
+                </div>
+              </div>
+            </article>
+          }
         </div>
-    </div>
-    <div *ngIf="userEmail" class="cart-sidebar">
-        <aside>
-            <h3>🛒 Mi Carrito</h3>
-            <div *ngIf="carritoItems.length === 0" class="empty-cart">
-                El carrito está vacío
+      }
+    </section>
+
+    @if (userEmail) {
+      <aside class="shop-card cart-sidebar" aria-label="Resumen del carrito">
+        <h3>Mi Carrito</h3>
+
+        @if (carritoItems.length === 0) {
+          <div class="empty-cart">El carrito está vacío</div>
+        } @else {
+          @for (item of carritoItems; track item.id) {
+            <div class="cart-item">
+              <div class="item-info">
+                <span class="item-name">{{ item.productos?.nombre }}</span>
+                <span class="item-qty">Cant: {{ item.cantidad }}</span>
+              </div>
+              <div class="item-right">
+                <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
+                <button type="button" class="btn-remove" (click)="eliminarDelCarrito(item.id)">Quitar</button>
+              </div>
             </div>
-            <div class="cart-item" *ngFor="let item of carritoItems">
-                <div class="item-info">
-                    <span class="item-name">{{ item.productos?.nombre }}</span>
-                    <span class="item-qty">Cant: {{ item.cantidad }}</span>
-                </div>
-                <span class="item-price">${{ item.productos?.precio * item.cantidad}}</span>
-                <button class="btn btn-danger" (click)="eliminarDelCarrito(item.id)">Eliminar</button>
+          }
+
+          <div class="cart-total">
+            <div class="total-row">
+              <span>Total</span>
+              <strong>${{ total }}</strong>
             </div>
-            <div class="cart-total" *ngIf="carritoItems.length > 0">
-                <hr>
-                <h3 style="text-align: center;">Total a pagar: ${{total}}</h3>
-                <button class="btn-checkout" routerLink="/metodo-de-pago">Finalizar Compra</button>
-            </div>
-        </aside>
-    </div>
+            <button type="button" class="btn-shop btn-shop-dark w-full" routerLink="/metodo-de-pago">
+              Finalizar Compra
+            </button>
+          </div>
+        }
+      </aside>
+    }
+  </main>
 </div>

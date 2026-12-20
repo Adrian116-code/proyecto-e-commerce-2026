@@ -1,17 +1,37 @@
-<div class="auth-card">
-    <h2 style="text-align: center;">Crear Cuenta</h2>
-    <div class="form-group">
-        <label>Email:</label>
-        <input type="email" [(ngModel)]="email" placeholder="tu@email.com">
+<div class="storefront">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/home">Mi Tienda</a>
+      <nav class="nav-actions" aria-label="Navegación de registro">
+        <app-theme-selector></app-theme-selector>
+        <button type="button" class="btn-nav btn-outline" routerLink="/home">Volver a la Tienda</button>
+        <button type="button" class="btn-nav btn-primary-shop" routerLink="/login">Iniciar Sesión</button>
+      </nav>
     </div>
+  </header>
 
-    <div class="form-group">
-        <label>Contraseña:</label>
-        <input type="password" [(ngModel)]="password" placeholder="Crea una contraseña">
-    </div>
+  <main class="auth-container">
+    <section class="shop-card auth-card" aria-label="Formulario de registro">
+      <h1>Crear Cuenta</h1>
+      <p class="auth-subtitle">Regístrate para guardar tu carrito y realizar pedidos.</p>
 
-    <button type="submit" (click)="signUp()">Registrarse</button>
-    <div style="padding-top: 20px;">
-        <p>¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
-    </div>
+      <form (ngSubmit)="signUp()" class="shop-form">
+        <div class="shop-form-group">
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" [(ngModel)]="email" placeholder="tu@email.com" required>
+        </div>
+
+        <div class="shop-form-group">
+          <label for="register-password">Contraseña</label>
+          <input id="register-password" name="password" type="password" [(ngModel)]="password" placeholder="Crea una contraseña" required>
+        </div>
+
+        <button type="submit" class="btn-shop btn-shop-success w-full">Registrarse</button>
+      </form>
+
+      <p class="auth-footer">
+        ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+      </p>
+    </section>
+  </main>
 </div>

@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SupabaseService } from '../services/supabase';
-import { CommonModule } from '@angular/common';
+import { ThemeSelector } from '../components/theme-selector/theme-selector';
 
 @Component({
   selector: 'app-detalles-del-pedido',
-  imports: [RouterLink, CommonModule],
+  imports: [RouterLink, ThemeSelector],
   templateUrl: './detalles-del-pedido.html',
   styleUrl: './detalles-del-pedido.css',
 })

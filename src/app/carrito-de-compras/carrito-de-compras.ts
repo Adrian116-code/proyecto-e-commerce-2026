@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { SupabaseService } from '../services/supabase';
 import { Router, RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { ThemeSelector } from '../components/theme-selector/theme-selector';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-carrito-de-compras',
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, ThemeSelector],
   templateUrl: './carrito-de-compras.html',
   styleUrl: './carrito-de-compras.css',
 })
