@@ -40,7 +40,7 @@
                 </div>
 
                 <div class="item-right">
-                  <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
+                  <span class="item-price">S/ {{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
                   <button type="button" class="btn-shop btn-shop-danger btn-sm" (click)="eliminarDelCarrito(item.id)">
                     Eliminar
                   </button>
@@ -63,7 +63,7 @@
           <hr>
           <div class="summary-total">
             <span>Total a pagar</span>
-            <strong>${{ total }}</strong>
+            <strong>S/ {{ total }}</strong>
           </div>
           <button
             type="button"

@@ -37,7 +37,7 @@
                 </div>
 
                 <h3>{{ p.nombre }}</h3>
-                <p class="precio">${{ p.precio }}</p>
+                <p class="precio">S/ {{ p.precio }}</p>
 
                 <div class="card-actions">
                   <button type="button" class="btn-shop btn-shop-secondary btn-sm" (click)="verDetalle(p)">Detalle</button>
@@ -66,7 +66,7 @@
                 <span class="item-qty">Cant: {{ item.cantidad }}</span>
               </div>
               <div class="item-right">
-                <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
+                <span class="item-price">S/ {{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
                 <button type="button" class="btn-remove" (click)="eliminarDelCarrito(item.id)">Quitar</button>
               </div>
             </div>
@@ -75,7 +75,7 @@
           <div class="cart-total">
             <div class="total-row">
               <span>Total</span>
-              <strong>${{ total }}</strong>
+              <strong>S/ {{ total }}</strong>
             </div>
             <button type="button" class="btn-shop btn-shop-dark w-full" routerLink="/metodo-de-pago">
               Finalizar Compra

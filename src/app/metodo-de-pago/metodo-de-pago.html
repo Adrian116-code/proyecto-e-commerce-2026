@@ -58,7 +58,7 @@
                   <span class="item-qty">Cant: {{ item.cantidad }}</span>
                 </div>
               </div>
-              <span class="item-price">${{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
+              <span class="item-price">S/ {{ (item.productos?.precio ?? 0) * item.cantidad }}</span>
             </div>
           }
         }
@@ -70,7 +70,7 @@
           </div>
           <div class="total-row">
             <span>Total a pagar</span>
-            <strong>${{ total }}</strong>
+            <strong>S/ {{ total }}</strong>
           </div>
           <button
             type="button"
